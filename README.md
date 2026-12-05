@@ -12,7 +12,9 @@ An app that helps people make their yards more biodiverse. They scan the yard, A
 - `netlify.toml` publishes the `prototype/` folder as a static site with no build step.
 - **Deploys are manual on purpose:** run `netlify deploy --prod` from the repo root. Pushing to GitHub does not redeploy, and the owner does not want GitHub linked to Netlify.
 - **Look (2026-11-05):** a soft green garden theme in light and dark, adopted from another Claude session's version (see "Other versions" under Reference data). It uses Fredoka for headings and Nunito for body text, pill-shaped buttons and cards with chunky offset shadows, pastel tiles, faint color blobs in the page background, a round logo, a plant-pot mascot with a face, and floating emojis on the welcome, zip, account and Home pages. It replaced the multicolor sky look, which had a cartoon sky, sun, clouds and hills, and colored headers for each section.
-- **Demo mode (2026-11-06):** a "▶ Watch a demo" button on the welcome page and Home starts a guided tour. Each tap anywhere on the page (or Space, Enter or →) moves a highlighted cursor to the next thing and clicks it, about 35 taps from welcome through a full scan, the libraries, Shops and Yards near me. Stop or Esc ends it, and the app goes back to exactly how it was; nothing from the demo is saved.
+- **To do checklists (2026-12-05):** each recent project on Home and each project in My Yard has a checklist under it: remove each invasive plant found, plant the top suggestion in up to 3 categories, and, if any plant found has no close-up photo, finish the pictures. Ticks are saved per project as `pr.done`. `todos(p)` builds the list and `todoList(p)` draws it. A **Done** button at the lower right hides the list (`pr.todoHidden`) and becomes **Keep working on it**, which brings back the list with its ticks as they were. Not browser-tested yet.
+- **Yards near me removed (2026-12-05):** the page, its nav item and Home tile, the Opt in switch and the `NEARBY` data are gone.
+- **Demo mode (2026-11-06):** a "▶ Watch a demo" button on the welcome page and Home starts a guided tour. Each tap anywhere on the page (or Space, Enter or →) moves a highlighted cursor to the next thing and clicks it, about 23 taps from welcome through a full scan and the suggested plants. It no longer visits Shops or the libraries. Stop or Esc ends it, and the app goes back to exactly how it was; nothing from the demo is saved.
 - **QR code (2026-11-06):** a card at the bottom of Home shows a QR code and link to the live site, for opening BioCity on a phone. The code is a fixed inline SVG (`QR`, generated for `SITE`); if the URL changes, it must be regenerated.
 - **Skip the zip (2026-11-25):** the first-use zip prompt has a **Skip for now** button that goes straight to Home. The skip is saved (`D.skipZip`), so later visits open on Home too. With no zip, the Home header chip and the sidebar say "Add zip code", Shops is titled "Shops near you", and the region label falls back to Northeast.
 - **Favicon (2026-11-25):** the BioCity logo, as an inline SVG data URI in `<head>` with the light-mode colors baked in. If `logo()` changes, update it too.
@@ -36,7 +38,6 @@ An app that helps people make their yards more biodiverse. They scan the yard, A
 **Decisions for the owner**
 - **Home button:** it is now last in the desktop sidebar. Confirm that's what was meant, or give it more space under the logo instead.
 - **Sample yard photos:** they show different gardens, not one yard from different angles. Keep them, or supply photos of one yard.
-- **Nearby label:** the phone bar says "Nearby" because "Yards near me" doesn't fit on one line. Use a two-line label, or leave it.
 - **`CLAUDE.md`:** consider adding a rule to check visual changes in both modes at phone and desktop widths.
 
 **Known limits**
@@ -58,16 +59,15 @@ An app that helps people make their yards more biodiverse. They scan the yard, A
 
 
 ### What's mocked in the prototype
-- **Plant ID:** it picks 3 random plants from `YARD_POOL`, one tree, one bush and one small plant. There is no real AI or database lookup. Match confidence rises with each extra close-up.
+- **Plant ID:** it picks 3 random plants from `YARD_POOL`, one tree, one bush and one small plant. In demo mode only the first 2 (tree and bush) are used. There is no real AI or database lookup. Match confidence rises with each extra close-up.
 - **Accounts:** email only, no password or phone. The email is just a key in `localStorage`; no sign-in email is sent.
 - **Photo locations:** each photo gets a random spot inside "your property" on a drawn satellite view, turned into lat/lng around a fixed point (`BASE`). There is no real GPS or parcel data.
-- **Yards near me:** the users and projects in `NEARBY` are fictional.
 - **Sample photos:** each tap of a sample button adds a different photo from `YARD_SAMPLES` or `CU_SAMPLES`, then the list repeats. The yard samples show different gardens, not one yard from several angles.
 - **Photos:** plant and pollinator photos are hotlinked Wikimedia Commons thumbnails (`pic()`). If one fails to load, the old drawn leaf art is used instead.
 - **Quiz matching:** plants have no real care data, so the time answer uses water needs as a stand-in. "A little" allows Low and Medium water, and "Some" excludes High. Pollinator matches come from `POLL` lists and words in each plant's benefits text. Songbird matches come from that text too, and the other animal matches are short hand-written lists in `QUIZ`. A plant only needs to match one chosen pollinator or animal.
 - **Region data:** all plants and pollinators are Northeast US. The zip code only changes the region label, using the first digit (`REGIONS`).
 - **Shops:** fictional shops on a hand-drawn SVG map. "Visit website" opens `https://example.com/`.
-- **Storage:** accounts (email, optional zip, projects, opt-in) are saved in `localStorage` under `biocity.v2`. Data under the old `biocity.v1` key is ignored. Each project stores only its first yard photo, downscaled; other photos keep just their location.
+- **Storage:** accounts (email, optional zip, projects) are saved in `localStorage` under `biocity.v2`. Data under the old `biocity.v1` key is ignored. Each project stores only its first yard photo, downscaled; other photos keep just their location.
 
 ### Reference data (`data/`, not in git)
 `data/` holds large source files and is listed in `.gitignore`, so it exists only on the owner's machine. If a file is missing, download it again from the source given below.
@@ -106,9 +106,7 @@ These override the earlier flow where they conflict.
 - **Accounts:** email required, no phone, zip code optional.
   - **Guests:** no My Yard. They can scan but nothing is saved, and they enter a zip code every visit.
   - **Signed-in users without a saved zip** are also asked every visit.
-- **Yards near me** (account only, in the sidebar and phone tab bar): a map like the shop map, with pins for nearby users and projects.
-  - It is opt-in through an **Opt in** slider that can be changed any time.
-  - People who opt out still see everyone else's pins.
+- **Yards near me** (removed 2026-12-05): it was an opt-in map of nearby yards and projects. The feature and its fictional data are gone from the prototype.
 - The corner navigation ("like Google Classroom") is already done.
 
 ### Clarifications from the user (these override the doc)
@@ -153,19 +151,18 @@ This was drafted with the user, but they chose to start with the prototype.
 - **Data:**
   - `PLANTS`: plants keyed by id. Short field names: `n` name, `s` scientific name, `c` category, `st` status, `p` pollinator-friendly, `sun`, `w` water, `b` benefits, `d` description, `loc` commonly found in, `x` invasive action, `sg` can be suggested, `h` hue for the fallback leaf art, `i` Wikimedia Commons path.
   - `POLL`: pollinators. `pl` is the plant ids it helps; `hm` is `[plant id or name, reason]` pairs for plants that harm it.
-  - `NEARBY`: fictional opted-in yards (`k:"yard"`) and projects (`k:"proj"`) for Yards near me.
   - `SHOPS`: fictional shops and their map pins.
   - `YARD_POOL`: plants the mock scan can "find".
 - **Routing:** an in-memory `stack` of `{v, ...params}`. Each view is a function `V.<view>` that returns HTML.
-- **Navigation:** the sidebar and tab bar use `ACT.nav`, which resets the stack to `[home, section]`. `navList()` changes with sign-in: guests get "Scan a yard" in place of My Yard. "Yards near me" appears in the phone tab bar as "Nearby" for signed-in users, giving them 6 items; guests have 5. `section()` decides which nav item is highlighted. `navItems()` lists Home last in the sidebar and first in the tab bar.
+- **Navigation:** the sidebar and tab bar use `ACT.nav`, which resets the stack to `[home, section]`. `navList()` changes with sign-in: guests get "Scan a yard" in place of My Yard. Both have 5 items. `section()` decides which nav item is highlighted. `navItems()` lists Home last in the sidebar and first in the tab bar.
 - **State:** `D` is persisted (`users`, `me`, `seen`, `skipZip`), and `user()` is the signed-in account. `zip` is per session: it is loaded from the account if one is saved, otherwise asked for again unless `D.skipZip` is set. `guest` holds an unsaved guest scan, which is saved to the account if the guest signs up from it.
 - **Expanding cards:** `plantItem()` and `pollItem()` render collapsed rows. `openKey` (`p:<id>` / `b:<id>`) picks the one shown expanded, spanning the full grid row.
 - **Dark/light toggle:** `themeBtn()` draws the button at the right of every header, and as a floating button on the welcome screen. The choice is saved as `D.theme` and sets `data-theme` on the root. Until someone picks, the app follows the device setting. The handler updates the button in place instead of calling `render()`, so typed form input isn't lost.
 - **Event handling:** delegated through `data-act` attributes, which map to handlers in `ACT`.
-- **Forms:** `data-form` = `zip` or `account`. The opt-in switch is `data-toggle="optin"`.
+- **Forms:** `data-form` = `zip` or `account`.
 - **Uploads:** file inputs marked `data-upload`.
 - **New project flow:** state lives in `scan`, which moves through the steps `quiz → photo (many) → analyzing → closeup (many per plant, loops over plants)`. Every photo adds a `newShot()` to `scan.shots`. On the last plant, **I'm done** calls `finish()`, which saves the scan to the account or holds it in `guest`.
-- **Maps:** `baseMap()` draws the shared mock map for Shops and Yards near me, and `pinSVG()` draws its pins. `satMap(pr)` draws the property satellite view with photo pins. `geojson(pr)` builds the "Export locations for a light app" download.
+- **Maps:** `baseMap()` draws the mock map for Shops, and `pinSVG()` draws its pins. `satMap(pr)` draws the property satellite view with photo pins. `geojson(pr)` builds the "Export locations for a light app" download.
 - **Quiz:** `QUIZ` holds the options and `QSTEPS` the question order and colors. `scan.qi` is the current question, and `scan.quiz` is saved on the project as `pr.quiz`. Back steps through the questions with answers kept, and back from the photo step returns to the last question.
 - **Suggestions:** `suggestions(found,quiz)` returns `{groups,relaxed}` with at most 3 plants per category. It excludes plants already found and all invasives, and puts natives first. With quiz answers, it filters by light, type, time, and wanted pollinators and animals. If nothing matches, it drops time, then wanted pollinators and animals, then type, then light, and sets `relaxed`. Projects with no quiz are unfiltered.
 - **Colors:** tokens on `:root` (`--bg`, `--surface`, `--sunken`, `--ink`, `--muted`, `--line`, `--leaf`, `--leaf-ink`, `--leaf2`, `--pollen`, `--pot`, and pastel `--tint-*` fills), redefined for dark mode. Chunky shadows use `--shadow` as a solid `0 4px 0` offset. Home tiles cycle through the pastel tints by position. Quiz cards keep their own color per question through `QSTEPS[].c`; `--green`, `--yellow`, `--orange`, `--teal` and `--purple` are now aliases for the pastel tints. `logo(k)` draws the round logo (shown in the sidebar, and in the header when there's no back button), and `buddy(cls)` draws the plant-pot mascot (welcome page, and an empty My Yard). The floating emojis are the static `#floaters` element; `render()` shows it only on welcome, zip, account and Home. The loading spinner is three bouncing dots (`DOTS`).
