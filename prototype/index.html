@@ -104,9 +104,9 @@ main{flex:1;padding:14px 0 calc(28px + env(safe-area-inset-bottom,0px));display:
 .tile .ic svg{width:32px;height:32px}
 .tile b{font-family:var(--display);font-weight:600;font-size:1.4rem;line-height:1.1}
 .tile span{font-size:.98rem;line-height:1.3}
-.tile.feature{grid-column:1/-1;flex-direction:row;align-items:center;gap:16px;min-height:0;padding:20px 76px 20px 20px}
-.tile.feature::after::after{top:50%;bottom:auto;transform:translateY(-50%)}
-.tile.feature .ic .ic{margin-bottom:0}
+.tile.feature,.tile.wide{grid-column:1/-1;flex-direction:row;align-items:center;gap:16px;min-height:0;padding:20px 76px 20px 20px}
+.tile.feature::after,.tile.wide::after{top:50%;bottom:auto;transform:translateY(-50%)}
+.tile.feature .ic,.tile.wide .ic{margin-bottom:0}
 
 .list{display:grid;gap:14px}
 .group{display:flex;flex-direction:column;gap:12px}
@@ -118,8 +118,11 @@ main{flex:1;padding:14px 0 calc(28px + env(safe-area-inset-bottom,0px));display:
 .row .txt b{font-family:var(--display);font-weight:600;font-size:1.15rem;line-height:1.15}
 .thumb{width:68px;height:68px;border-radius:22px;object-fit:cover;flex:none;background:var(--sunken)}
 .card{background:var(--surface);border-radius:28px;padding:20px;display:flex;flex-direction:column;gap:12px;box-shadow:0 4px 0 var(--line);min-width:0}
-.todo{background:var(--surface);border-radius:20px;padding:12px 16px;margin:-4px 14px 0;box-shadow:0 4px 0 var(--line);display:flex;flex-direction:column;gap:4px}
-.todo-end{display:flex;justify-content:flex-end;margin:6px 14px 0}
+.todo{background:var(--surface);border-radius:20px;padding:12px 16px;margin:12px 14px 0;box-shadow:0 4px 0 var(--line);display:flex;flex-direction:column;gap:4px}
+.group>.stack>.todo,.todos>.todo{margin:0}
+.group>.stack>.todo-end,.todos>.todo-end{margin:0}
+.todo-name{margin-right:auto;font-size:.9rem}
+.todo-end{display:flex;align-items:center;justify-content:flex-end;margin:6px 14px 0}
 .todo .todo-end{margin:6px 0 0}
 .todo h4{margin:0;font-size:.9rem;display:flex;justify-content:space-between;gap:8px}
 .todo label{display:flex;align-items:center;gap:10px;min-height:36px;cursor:pointer;font-size:.95rem}
@@ -244,9 +247,9 @@ details ol{margin:8px 0 0;padding-left:22px;display:grid;gap:4px}
   .split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:36px;align-items:start}
   .split>.pin-top{position:sticky;top:100px}
   .tiles{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
-  .tile,.tile.feature{grid-column:auto;flex-direction:column;align-items:flex-start;min-height:230px;padding:22px 22px 74px}
-  .tile.feature::after::after{top:auto;bottom:16px;transform:none}
-  .tile.feature .ic .ic{margin-bottom:auto}
+  .tile,.tile.feature,.tile.wide{grid-column:auto;flex-direction:column;align-items:flex-start;min-height:230px;padding:22px 22px 74px}
+  .tile.feature::after,.tile.wide::after{top:auto;bottom:16px;transform:none}
+  .tile.feature .ic,.tile.wide .ic{margin-bottom:auto}
   .onboard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center;max-width:1000px;margin:0 auto;width:100%;min-height:90vh}
   .onboard .buddy{width:320px;justify-self:center}
   .onboard .brand{font-size:4.2rem}
@@ -365,10 +368,11 @@ sun:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="current
 moon:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
 home:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>',
 back:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
-yard:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M7 21v-5"/><circle cx="7" cy="11" r="4"/><path d="M15 21c0-4 2-6 5-7-3 0-5 1-5 3"/><path d="M15 21c0-3-1-5-4-6"/></svg>',
+yard:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M16 7.5V4h2.5v5.5"/><path d="M5 10v8M19 10v8"/><path d="M10.5 18v-4.5h3V18"/><rect x="6.5" y="12" width="2.5" height="2.5"/><rect x="15" y="12" width="2.5" height="2.5"/><path d="M2 21v-1.5a2 2 0 014 0 2 2 0 014 0 2 2 0 014 0 2 2 0 014 0 2 2 0 014 0V21z"/></svg>',
 shop:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 10-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>',
 plant:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21c0-9 5-15 15-16-1 10-7 15-15 16z"/><path d="M5 21l8-8"/></svg>',
 bee:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="14" rx="5" ry="6"/><path d="M7.5 12h9M7.5 16h9"/><path d="M10 8.5C8 5 4 5 4 8s4 3 6 2M14 8.5C16 5 20 5 20 8s-4 3-6 2"/></svg>',
+todo:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l2 2 3-3.5"/><path d="M12 6.5h8"/><path d="M4 13l2 2 3-3.5"/><path d="M12 13.5h8"/><path d="M5 19.5h.01"/><path d="M12 19.5h8"/></svg>',
 cam:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
 user:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>',
 chev:'<svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'
@@ -522,7 +526,7 @@ function header(title,right=""){
   return `<header class="bar"><div class="bar-in">${b||logo("h")}<h1>${esc(title)}</h1>${right}${themeBtn()}</div></header>`;
 }
 
-function navList(){const u=user();return [["home","Home","Home",ICON.home],u?["yard","My Yard","My Yard",ICON.yard]:["scan","Scan a yard","Scan",ICON.cam],["shops","Shops","Shops",ICON.shop],["plants","Plant Library","Plants",ICON.plant],["pollinators","Pollinator Library","Pollinators",ICON.bee]].filter(Boolean)}
+function navList(){const u=user();return [["home","Home","Home",ICON.home],u?["yard","My Yard","My Yard",ICON.yard]:["scan","Scan a yard","Scan",ICON.cam],u&&["todo","To do","To do",ICON.todo],["shops","Shops","Shops",ICON.shop],["plants","Plant Library","Plants",ICON.plant],["pollinators","Pollinator Library","Pollinators",ICON.bee]].filter(Boolean)}
 function section(){const v=(stack[1]||stack[0]).v;if(v==="scan"||v==="project")return user()?"yard":"scan";return {zip:"home",account:"home"}[v]||v}
 function chrome(){const v=cur().v;return !(v==="welcome"||v==="scan"||(!zip&&(v==="zip"||v==="account")))}
 function navItems(short){const s=section(),l=navList();if(!short)l.push(l.shift());return l.map(([v,long,sh,ic])=>`<button class="navitem" data-act="nav" data-v="${v}"${s===v?' aria-current="page"':""}>${ic}<span>${short?sh:long}</span></button>`).join("")}
@@ -578,10 +582,10 @@ function todos(p){
   const pics=p.found.some(i=>!p.shots.some(x=>x.kind==="closeup"&&x.label.startsWith(PLANTS[i].n+" close-up")))?[["pics","Finish pictures"]]:[];
   return [...pics,...inv,...add];
 }
-function todoList(p){
-  if(p.todoHidden)return `<div class="todo-end"><button class="chip" data-act="todotoggle" data-id="${p.id}">Keep working on it</button></div>`;
+function todoList(p,named){
+  if(p.todoHidden)return `<div class="todo-end">${named?`<b class="todo-name">${esc(p.name)}</b>`:""}<button class="chip" data-act="todotoggle" data-id="${p.id}">Keep working on it</button></div>`;
   const l=todos(p),d=p.done||{},n=l.filter(t=>d[t[0]]).length;
-  return `<div class="todo"><h4><span>To do</span><span class="muted small">${n} of ${l.length} done</span></h4>${l.map(([k,t])=>`<label><input type="checkbox" data-todo="${p.id}" data-k="${k}"${d[k]?" checked":""}><span>${esc(t)}</span></label>`).join("")}<div class="todo-end"><button class="chip" data-act="todotoggle" data-id="${p.id}">Done</button></div></div>`;
+  return `<div class="todo"><h4><span>${named?esc(p.name):"To do"}</span><span class="muted small">${n} of ${l.length} done</span></h4>${l.map(([k,t])=>`<label><input type="checkbox" data-todo="${p.id}" data-k="${k}"${d[k]?" checked":""}><span>${esc(t)}</span></label>`).join("")}<div class="todo-end"><button class="chip" data-act="todotoggle" data-id="${p.id}">Done</button></div></div>`;
 }
 function projectRow(p){return `<button class="row" data-act="project" data-id="${p.id}"><img class="thumb" alt="" src="${p.photo||pic(YARD_PIC)}" data-y="${p.seed||1}"><div class="txt"><b>${esc(p.name)}</b><span class="muted small">${fmtDate(p.date)} · ${p.found.length} plants found · ${p.shots.length} photos</span>${p.example?'<div class="tags"><span class="tag example">Example</span></div>':""}</div></button>`}
 
@@ -590,16 +594,18 @@ V.home=()=>{const u=user(),n=u?u.projects.length:0;return `${header("BioCity",`<
   <div class="tiles">
     ${u?`<button class="tile feature" data-act="go" data-v="yard"><div class="ic">${ICON.yard}</div><div><b>My Yard</b><br><span>${n?`${n} saved project${n>1?"s":""}`:"Scan your yard"}</span></div></button>`
     :`<button class="tile feature" data-act="newscan"><div class="ic">${ICON.cam}</div><div><b>Scan a yard</b><br><span>Sign up to save your scans</span></div></button>`}
+    ${u?`<button class="tile" data-act="go" data-v="todo"><div class="ic">${ICON.todo}</div><b>To do</b><span>${u.projects.length?"Your project checklists":"Nothing yet"}</span></button>`:""}
     <button class="tile" data-act="go" data-v="shops"><div class="ic">${ICON.shop}</div><b>Shops</b><span>Plant shops near you</span></button>
     <button class="tile" data-act="go" data-v="plants"><div class="ic">${ICON.plant}</div><b>Plant Library</b><span>Native and invasive plants</span></button>
-    <button class="tile wide" data-act="go" data-v="pollinators"><div class="ic">${ICON.bee}</div><div><b>Pollinator Library</b><br><span>Local pollinators and the plants they need</span></div></button>
+    <button class="tile" data-act="go" data-v="pollinators"><div class="ic">${ICON.bee}</div><b>Pollinator Library</b><span>Local pollinators</span></button>
   </div>
   <button class="chip" data-act="demo" style="align-self:flex-start">▶ Watch a demo</button>
-  ${u?(n?`<section class="group recent"><h3>Recent projects<small>${n}</small></h3><div class="list">${u.projects.slice(0,3).map(p=>`<div class="stack" style="gap:0">${projectRow(p)}${todoList(p)}</div>`).join("")}</div></section>`:"")
+  ${u?(n?`<section class="group recent"><h3>Recent projects<small>${n}</small></h3><div class="list">${u.projects.slice(0,3).map(projectRow).join("")}</div></section><section class="group"><h3>To do<small>${n}</small></h3><div class="stack">${u.projects.map(p=>todoList(p,true)).join("")}</div></section>`:"")
   :`<div class="card" style="max-width:560px"><b>Browsing as a guest</b><p class="small muted">You can scan a yard, but your scans and zip code aren't saved between visits. An account adds My Yard.</p><button class="btn primary" data-act="account" style="max-width:320px">Create a free account</button></div>`}
   <div class="card share">${QR}<div class="stack" style="gap:6px"><b>Open BioCity on your phone</b><p class="small muted">Scan the code with your camera, or share the link.</p><a class="small" href="${SITE}" target="_blank" rel="noopener">${SITE.replace("https://","")}</a></div></div>
   </main>`};
 
+V.todo=()=>{const u=user();if(!u)return V.account();return `${header("To do")}<main><div class="stack todos">${u.projects.length?u.projects.map(p=>todoList(p,true)).join(""):`<p class="muted">No projects yet. Start one in My Yard to get a to do list.</p>`}</div></main>`};
 V.yard=()=>{const u=user();if(!u)return V.account();return `${header("My Yard")}<main>
   <button class="btn primary" data-act="newscan" style="max-width:360px">Start new project</button>
   <div class="stack"><span class="eyebrow">Saved projects</span>
@@ -815,14 +821,15 @@ async function demoScript(){
   dSay("Tap anywhere to go on",0);await dWait(600);
   await dClick('[data-act="next"]');
   dSay("Set your area",4);await dType("#zip","02139");await dClick('[data-form="zip"] [type=submit]',400);
-  dSay("Home",9);await dClick('.tile[data-v="yard"]',400);
-  dSay("Start a yard project",13);await dClick('[data-act="newscan"]',400);
-  for(const [i,v] of ["full","flower","butterfly","songbird","some"].entries()){dSay("A few quick questions",17+i*9);await dClick(`label:has(input[value="${v}"])`,150,300);await dClick('[data-form="quiz"] [type=submit]',350,300)}
-  dSay("Photograph the yard",61);await dClick('[data-act="sampleyard"]',300);await dClick('[data-act="analyze"]',0);
-  dSay("AI looks for plants",70);await dFind('[data-act="samplecu"]');
-  for(let i=0;i<2;i++){dSay(`Close-ups: plant ${i+1} of 2`,70+i*9);await dClick('[data-act="samplecu"]',0);await dFind('[data-act="nextcu"]:not([disabled])');await dClick('[data-act="nextcu"]',300)}
-  dSay("New plants for your yard",87);await dWait(400);await dClick('.split>div:last-child [data-act="toggle"]',400);
-  dSay("That's BioCity! 🌱",91);await dClick('[data-act="nav"][data-v="home"]',300);
+  dSay("Home",8);await dClick('.tile[data-v="yard"]',400);
+  dSay("Start a yard project",12);await dClick('[data-act="newscan"]',400);
+  for(const [i,v] of ["full","flower","butterfly","songbird","some"].entries()){dSay("A few quick questions",16+i*8);await dClick(`label:has(input[value="${v}"])`,150,300);await dClick('[data-form="quiz"] [type=submit]',350,300)}
+  dSay("Photograph the yard",56);await dClick('[data-act="sampleyard"]',300);await dClick('[data-act="analyze"]',0);
+  dSay("AI looks for plants",64);await dFind('[data-act="samplecu"]');
+  for(let i=0;i<2;i++){dSay(`Close-ups: plant ${i+1} of 2`,64+i*8);await dClick('[data-act="samplecu"]',0);await dFind('[data-act="nextcu"]:not([disabled])');await dClick('[data-act="nextcu"]',300)}
+  dSay("New plants for your yard",80);await dWait(400);await dClick('.split>div:last-child [data-act="toggle"]',400);
+  dSay("Local plant shops",84);await dClick('[data-act="nav"][data-v="shops"]',400);await dClick('.row[data-act="shop"]:nth-child(2)',400);
+  dSay("That's BioCity! 🌱",92);await dClick('[data-act="nav"][data-v="home"]',300);
   dSay("That's BioCity! 🌱 Tap to finish",100);await dTap();
 }
 async function runDemo(){
