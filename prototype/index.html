@@ -600,12 +600,11 @@ V.home=()=>{const u=user(),n=u?u.projects.length:0;return `${header("BioCity",`<
     <button class="tile" data-act="go" data-v="pollinators"><div class="ic">${ICON.bee}</div><b>Pollinator Library</b><span>Local pollinators</span></button>
   </div>
   <button class="chip" data-act="demo" style="align-self:flex-start">▶ Watch a demo</button>
-  ${u?(n?`<section class="group recent"><h3>Recent projects<small>${n}</small></h3><div class="list">${u.projects.slice(0,3).map(projectRow).join("")}</div></section><section class="group"><h3>To do<small>${n}</small></h3><div class="stack">${u.projects.map(p=>todoList(p,true)).join("")}</div></section>`:"")
-  :`<div class="card" style="max-width:560px"><b>Browsing as a guest</b><p class="small muted">You can scan a yard, but your scans and zip code aren't saved between visits. An account adds My Yard.</p><button class="btn primary" data-act="account" style="max-width:320px">Create a free account</button></div>`}
+  ${u?"":`<div class="card" style="max-width:560px"><b>Browsing as a guest</b><p class="small muted">You can scan a yard, but your scans and zip code aren't saved between visits. An account adds My Yard.</p><button class="btn primary" data-act="account" style="max-width:320px">Create a free account</button></div>`}
   <div class="card share">${QR}<div class="stack" style="gap:6px"><b>Open BioCity on your phone</b><p class="small muted">Scan the code with your camera, or share the link.</p><a class="small" href="${SITE}" target="_blank" rel="noopener">${SITE.replace("https://","")}</a></div></div>
   </main>`};
 
-V.todo=()=>{const u=user();if(!u)return V.account();return `${header("To do")}<main><div class="stack todos">${u.projects.length?u.projects.map(p=>todoList(p,true)).join(""):`<p class="muted">No projects yet. Start one in My Yard to get a to do list.</p>`}</div></main>`};
+V.todo=()=>{const u=user();if(!u)return V.account();return `${header("To do")}<main><div class="list">${u.projects.length?u.projects.map(p=>`<div class="stack" style="gap:0">${projectRow(p)}${todoList(p)}</div>`).join(""):`<p class="muted">No projects yet. Start one in My Yard to get a to do list.</p>`}</div></main>`};
 V.yard=()=>{const u=user();if(!u)return V.account();return `${header("My Yard")}<main>
   <button class="btn primary" data-act="newscan" style="max-width:360px">Start new project</button>
   <div class="stack"><span class="eyebrow">Saved projects</span>
