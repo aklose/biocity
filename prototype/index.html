@@ -260,14 +260,26 @@ details ol{margin:8px 0 0;padding-left:22px;display:grid;gap:4px}
 .demo-bar .demo-dot{width:10px;height:10px;border-radius:50%;background:var(--pollen);flex:none;animation:demopulse 1.2s ease-in-out infinite}
 .demo-bar .demo-stop{appearance:none;border:0;border-radius:999px;background:var(--bg);color:var(--ink);font:inherit;font-weight:800;padding:6px 14px;min-height:36px;cursor:pointer;flex:none}
 .demo-bar .demo-prog{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--pollen);transition:width .8s ease}
-.demo-cur{position:fixed;left:-14px;top:-14px;z-index:51;pointer-events:none;transition-property:transform;transition-timing-function:cubic-bezier(.4,0,.2,1)}
-.demo-cur i{display:block;width:28px;height:28px;border-radius:50%;background:rgba(255,201,51,.55);border:3px solid var(--ink);box-shadow:0 0 0 3px var(--surface);transition:transform .15s}
+.demo-trail{position:fixed;z-index:51;height:3px;margin-top:-1.5px;border-radius:1.5px;background:#000;box-shadow:0 0 0 1px rgba(255,255,255,.35);transform-origin:0 50%;pointer-events:none;animation:demotrail .9s ease-out forwards}
+@keyframes demotrail{to{opacity:0}}
+.demo-cur svg{overflow:visible;transition:transform .2s}
+.demo-cur .bw{fill:#ff8a3d;stroke:#1f1f1f;stroke-width:1.4;transform-box:fill-box;animation:flap .16s ease-in-out infinite alternate}
+.demo-cur .bw.l{transform-origin:100% 50%}
+.demo-cur .bw.r{transform-origin:0 50%}
+.demo-cur .bw .dot{fill:#fff;stroke:none}
+@keyframes flap{from{transform:scaleX(1)}to{transform:scaleX(.2)}}
+.demo-cur svg{transition:transform .3s ease-out}
+.demo-cur.landed svg{transform:scale(.82)}
+.demo-cur.landed .bw{animation:rest 1.5s ease-in-out infinite alternate}
+@keyframes rest{from{transform:scaleX(.7)}to{transform:scaleX(.3)}}
+.demo-cur{position:fixed;left:-18px;top:-18px;z-index:52;pointer-events:none;transition-property:transform;transition-timing-function:cubic-bezier(.4,0,.2,1)}
+.demo-cur i{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35));transition:transform .15s}
 .demo-cur.press i{transform:scale(.7)}
 .demo-cur.ready i{animation:demoring 1.2s ease-out infinite}
-@keyframes demoring{0%{box-shadow:0 0 0 3px var(--surface),0 0 0 3px var(--pollen)}100%{box-shadow:0 0 0 3px var(--surface),0 0 0 18px transparent}}
+@keyframes demoring{0%{box-shadow:0 0 0 0 var(--pollen)}100%{box-shadow:0 0 0 18px transparent}}
 @keyframes demopulse{50%{opacity:.35}}
 @media (min-width:960px){.demo-bar{bottom:24px}}
-@media (prefers-reduced-motion:reduce){.demo-bar .demo-dot,.demo-cur.ready i{animation:none}}
+@media (prefers-reduced-motion:reduce){.demo-bar .demo-dot,.demo-cur.ready i,.demo-cur .bw,.demo-cur.landed .bw{animation:none}.demo-trail{display:none}}
 .share{flex-direction:row;align-items:center;gap:16px;max-width:560px}
 .share .qr{width:128px;height:128px;flex:none;border-radius:12px;background:#fff}
 .share a{overflow-wrap:anywhere}
@@ -804,7 +816,23 @@ async function dFind(sel,tries=50){for(let i=0;i<tries;i++){const el=[...documen
 async function dPoint(el,ms=450){
   let r=el.getBoundingClientRect();
   if(r.top<70||r.bottom>innerHeight-150){el.scrollIntoView({block:"center",behavior:"smooth"});await dWait(450);r=el.getBoundingClientRect()}
-  demo.cur.style.transitionDuration=ms+"ms";demo.cur.style.transform=`translate(${r.left+Math.min(r.width/2,60)}px,${r.top+r.height/2}px)`;await dWait(ms+60);
+  const x1=r.left+Math.min(r.width/2,60),y1=r.top+r.height/2,run=demo,cur=run.cur,{x:x0,y:y0}=run.pos,dx=x1-x0,dy=y1-y0,D=Math.hypot(dx,dy);
+  run.pos={x:x1,y:y1};ms*=1.3;cur.classList.remove("landed");
+  if(D<4||matchMedia("(prefers-reduced-motion:reduce)").matches){cur.style.transitionDuration=ms+"ms";cur.style.transform=`translate(${x1}px,${y1}px)`;await dWait(ms+60);cur.classList.add("landed");return}
+  const ux=dx/D,uy=dy/D;let nx=-uy,ny=ux;if(ny>0){nx=-nx;ny=-ny}
+  const loop=D>150&&(run.n=(run.n||0)+1)%2===0,R=26,a=.2+Math.random()*.4,b=a+70/D;
+  const A=Math.min(24,D*.1),cyc=Math.max(1.5,D/170),ph=Math.random()*6.28,pts=[],wt=[];
+  for(let i=0;i<=80;i++){
+    const t=i/80,e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+    let al=0,pe=A*Math.sin(Math.PI*e)*Math.sin(2*Math.PI*cyc*e+ph);
+    if(loop&&e>a&&e<b){const f=2*Math.PI*(e-a)/(b-a);al+=R*Math.sin(f);pe+=R*(1-Math.cos(f))}
+    pts.push([x0+dx*e+ux*al+nx*pe,y0+dy*e+uy*al+ny*pe]);wt.push(loop&&e>a&&e<b?3:1);
+  }
+  let len=0;for(let i=1;i<pts.length;i++)len+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
+  const tot=wt.reduce((x,y)=>x+y,0),dur=ms*Math.max(1,len/D)*tot/pts.length;let acc=0;const offs=wt.map(w=>{acc+=w;return (acc-w)/(tot-wt[wt.length-1])});
+  const an=cur.animate(pts.map((q,i)=>({offset:Math.min(1,offs[i]),transform:`translate(${q[0]}px,${q[1]}px)`})),{duration:dur,fill:"forwards"});
+  await dWait(dur+60);
+  cur.style.transitionDuration="0ms";cur.style.transform=`translate(${x1}px,${y1}px)`;an.cancel();cur.classList.add("landed");
 }
 function dTap(){const run=demo;if(run.pending){run.pending=false;return Promise.resolve()}run.cur.classList.add("ready");return new Promise((res,rej)=>{run.next=()=>{run.next=null;run.cur.classList.remove("ready");demo===run?res():rej(STOP)};run.cancel=()=>rej(STOP)})}
 async function dClick(sel,after=300,ms){
@@ -835,13 +863,27 @@ async function runDemo(){
   if(demo)return;
   const run={snap:{D:JSON.stringify(D),zip,stack,scan,guest,libTab,selShop,openKey}};
   const ui=document.createElement("div");
-  ui.innerHTML=`<div class="demo-shield"></div><div class="demo-cur"><i></i></div><div class="demo-bar" role="status"><span class="demo-dot"></span><span class="demo-cap">Demo</span><button class="demo-stop" type="button">Stop</button><i class="demo-prog"></i></div>`;
+  ui.innerHTML=`<div class="demo-shield"></div><div class="demo-cur"><i><svg width="42" height="42" viewBox="0 0 36 36" aria-hidden="true"><g class="bw l"><ellipse cx="10.5" cy="12.5" rx="7.5" ry="7" transform="rotate(-18 10.5 12.5)"/><ellipse cx="12.5" cy="24" rx="5.5" ry="5" transform="rotate(12 12.5 24)"/><circle class="dot" cx="9" cy="12" r="2"/><circle class="dot" cx="12" cy="24" r="1.4"/></g><g class="bw r"><ellipse cx="25.5" cy="12.5" rx="7.5" ry="7" transform="rotate(18 25.5 12.5)"/><ellipse cx="23.5" cy="24" rx="5.5" ry="5" transform="rotate(-12 23.5 24)"/><circle class="dot" cx="27" cy="12" r="2"/><circle class="dot" cx="24" cy="24" r="1.4"/></g><ellipse cx="18" cy="18" rx="1.8" ry="8.5" fill="#1f1f1f"/><circle cx="18" cy="9" r="2.1" fill="#1f1f1f"/><path d="M17 7.5c-.8-2.6-2.6-3.8-4-3.8M19 7.5c.8-2.6 2.6-3.8 4-3.8" fill="none" stroke="#1f1f1f" stroke-width="1.2" stroke-linecap="round"/></svg></i></div><div class="demo-bar" role="status"><span class="demo-dot"></span><span class="demo-cap">Demo</span><button class="demo-stop" type="button">Stop</button><i class="demo-prog"></i></div>`;
   document.body.append(ui);
   Object.assign(run,{ui,cur:ui.querySelector(".demo-cur"),cap:ui.querySelector(".demo-cap"),prog:ui.querySelector(".demo-prog")});
-  run.cur.style.transform=`translate(${innerWidth/2}px,${innerHeight/2}px)`;
+  run.cur.style.transform=`translate(${innerWidth/2}px,${innerHeight/2}px)`;run.pos={x:innerWidth/2,y:innerHeight/2};
   ui.querySelector(".demo-stop").onclick=()=>endDemo(run);
   ui.querySelector(".demo-shield").onclick=()=>run.next?run.next():run.pending=true;
   demo=run;
+  let lx=null,ly=null;
+  (function trail(){
+    if(demo!==run)return;
+    const r=run.cur.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+    if(lx===null)lx=x,ly=y;
+    const len=Math.hypot(x-lx,y-ly);
+    if(len>=16){
+      const d=document.createElement("i");d.className="demo-trail";
+      d.style.cssText=`left:${lx}px;top:${ly}px;width:8px;transform:rotate(${Math.atan2(y-ly,x-lx)}rad)`;
+      d.onanimationend=()=>d.remove();run.ui.insertBefore(d,run.cur);
+      lx=x;ly=y;
+    }
+    requestAnimationFrame(trail);
+  })();
   D={users:{"demo@biocity.app":{email:"demo@biocity.app",zip:"",projects:[exampleProject()]}},me:"demo@biocity.app",seen:false,theme:D.theme};
   zip="";scan=null;guest=null;libTab="native";selShop=null;openKey=null;stack=[{v:"welcome"}];render(true);
   try{await demoScript()}catch(e){if(e!==STOP)console.error(e)}
