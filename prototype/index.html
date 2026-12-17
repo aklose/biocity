@@ -86,6 +86,13 @@ main{flex:1;padding:14px 0 calc(28px + env(safe-area-inset-bottom,0px));display:
 .btn.primary:hover{filter:brightness(1.1)}
 .btn.ghost{border-color:var(--line);color:var(--ink)}
 .btn.ghost:hover{background:var(--tint-sky)}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.slide-title{font-size:2.3rem;line-height:1.15}
+.bubble{font-family:var(--display);font-weight:600;font-size:1.4rem;line-height:1.45;letter-spacing:.01em;color:var(--leaf)}
+.bubble span{display:inline-block;animation:fadein .9s ease both}
+@media (prefers-reduced-motion:reduce){.bubble span{animation:none}}
+.btn.sky{background:var(--tint-sky);border-color:#89C9EE;color:var(--ink)}
+.btn.sky:hover{filter:brightness(1.05);background:var(--tint-sky)}
 .btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
 .upload{position:relative;overflow:hidden}
 .upload input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
@@ -540,7 +547,7 @@ function header(title,right=""){
 
 function navList(){const u=user();return [["home","Home","Home",ICON.home],u?["yard","My Yard","My Yard",ICON.yard]:["scan","Scan a yard","Scan",ICON.cam],u&&["todo","To do","To do",ICON.todo],["shops","Shops","Shops",ICON.shop],["plants","Plant Library","Plants",ICON.plant],["pollinators","Pollinator Library","Pollinators",ICON.bee]].filter(Boolean)}
 function section(){const v=(stack[1]||stack[0]).v;if(v==="scan"||v==="project")return user()?"yard":"scan";return {zip:"home",account:"home"}[v]||v}
-function chrome(){const v=cur().v;return !(v==="welcome"||v==="scan"||(!zip&&(v==="zip"||v==="account")))}
+function chrome(){const v=cur().v;return !(v==="welcome"||v==="about"||v==="scan"||(!zip&&(v==="zip"||v==="account")))}
 function navItems(short){const s=section(),l=navList();if(!short)l.push(l.shift());return l.map(([v,long,sh,ic])=>`<button class="navitem" data-act="nav" data-v="${v}"${s===v?' aria-current="page"':""}>${ic}<span>${short?sh:long}</span></button>`).join("")}
 function sidebar(){const u=user();return `<nav class="side" aria-label="Main"><div class="side-brand">${logo("s")}<span>BioCity</span></div>${navItems(false)}<div class="side-foot">
   <span class="eyebrow">Your area</span><span>${zip?`${esc(zip)} · ${esc(region())} US`:"Zip code not set"}</span><button class="chip" data-act="changezip" style="align-self:flex-start">${zip?"Change":"Add"} zip code</button>
@@ -555,7 +562,12 @@ V.welcome=()=>`${themeBtn(" float")}<main class="onboard">
   <p class="muted lede">Scan your yard, find out what's growing there, and get a list of native plants that bring in more bees, butterflies and birds.</p></div>
   <button class="btn primary" data-act="next">Next</button>
   <button class="btn ghost" data-act="welcomeacct">Sign in or create an account</button>
+  <button class="btn sky" data-act="about">More information</button>
   <button class="linkbtn" data-act="demo" style="align-self:center">▶ Watch a demo</button></div></main>`;
+
+const ABOUT_TXT=["Unlike other apps like Wilder, BioCity lets you improve your yard without knowing much about gardening or having any prior experience. It guides you through step by step and gives you helpful information along the way.","Other apps require you to know lots of information, and some even have you go out and measure things and answer questions about plants and conditions in your yard.","With BioCity, not only do you not have to answer very many questions and you can get help with the few it does ask, but you can also ask the app questions and find information."];
+V.about=()=>{let n=0;const ps=ABOUT_TXT.map(t=>`<p class="bubble">${t.split(" ").map(w=>`<span style="animation-delay:${(1+n++*.2).toFixed(2)}s">${w}</span>`).join(" ")}</p>`).join("");
+return `${header("About BioCity")}<main><div class="stack slide"><h2 class="slide-title">Why is BioCity different?</h2><div class="stack">${ps}</div></div></main>`};
 
 V.zip=()=>{const u=user(),ch=!!zip;return `${header(ch?"Change zip code":"Your area")}<main>
   <div class="stack"><h2>What's your zip code?</h2>
@@ -750,6 +762,7 @@ const ACT={
   back,
   theme:el=>{D.theme=isDark()?"light":"dark";document.documentElement.dataset.theme=D.theme;save();el.innerHTML=isDark()?ICON.sun:ICON.moon;el.title=themeLabel();el.setAttribute("aria-label",themeLabel())},
   next:()=>{D.seen=true;save();go("zip")},
+  about:()=>go("about"),
   welcomeacct:()=>{D.seen=true;save();acctErr="";go("account")},
   account:()=>{acctErr="";acctDraft={};go("account")},
   signout:()=>{D.me="";save();guest=null;reset(zip||D.skipZip?"home":"zip")},
