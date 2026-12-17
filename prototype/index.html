@@ -86,6 +86,13 @@ main{flex:1;padding:14px 0 calc(28px + env(safe-area-inset-bottom,0px));display:
 .btn.primary:hover{filter:brightness(1.1)}
 .btn.ghost{border-color:var(--line);color:var(--ink)}
 .btn.ghost:hover{background:var(--tint-sky)}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.slide-title{font-size:2.3rem;line-height:1.15}
+.bubble{font-family:var(--display);font-weight:600;font-size:1.4rem;line-height:1.45;letter-spacing:.01em;color:var(--leaf)}
+.bubble span{display:inline-block;animation:fadein .9s ease both}
+@media (prefers-reduced-motion:reduce){.bubble span{animation:none}}
+.btn.sky{background:var(--tint-sky);border-color:#89C9EE;color:var(--ink)}
+.btn.sky:hover{filter:brightness(1.05);background:var(--tint-sky)}
 .btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
 .upload{position:relative;overflow:hidden}
 .upload input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
@@ -97,6 +104,8 @@ main{flex:1;padding:14px 0 calc(28px + env(safe-area-inset-bottom,0px));display:
 .tile:nth-child(5n+3){background:var(--tint-sky)}
 .tile:nth-child(5n+4){background:var(--tint-petal)}
 .tile:nth-child(5n+5){background:var(--tint-lav)}
+.tile.leaf,.tile.leaf:nth-child(n){background:var(--tint-leaf)}
+.tile.ask,.tile.ask:nth-child(n){background:var(--tint-lav)}
 .tile:hover{transform:translateY(-3px) rotate(-.6deg)}
 .tile:active{transform:translateY(2px)}
 .tile::after{content:"\2192";position:absolute;right:16px;bottom:16px;width:44px;height:44px;border-radius:50%;background:var(--surface);color:var(--leaf-ink);display:grid;place-items:center;font-weight:800;font-size:1.3rem}
@@ -384,6 +393,7 @@ yard:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="curren
 shop:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 10-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>',
 plant:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21c0-9 5-15 15-16-1 10-7 15-15 16z"/><path d="M5 21l8-8"/></svg>',
 bee:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="14" rx="5" ry="6"/><path d="M7.5 12h9M7.5 16h9"/><path d="M10 8.5C8 5 4 5 4 8s4 3 6 2M14 8.5C16 5 20 5 20 8s-4 3-6 2"/></svg>',
+ask:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7"/><path d="M12 17h.01"/></svg>',
 todo:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l2 2 3-3.5"/><path d="M12 6.5h8"/><path d="M4 13l2 2 3-3.5"/><path d="M12 13.5h8"/><path d="M5 19.5h.01"/><path d="M12 19.5h8"/></svg>',
 cam:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
 user:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>',
@@ -538,9 +548,9 @@ function header(title,right=""){
   return `<header class="bar"><div class="bar-in">${b||logo("h")}<h1>${esc(title)}</h1>${right}${themeBtn()}</div></header>`;
 }
 
-function navList(){const u=user();return [["home","Home","Home",ICON.home],u?["yard","My Yard","My Yard",ICON.yard]:["scan","Scan a yard","Scan",ICON.cam],u&&["todo","To do","To do",ICON.todo],["shops","Shops","Shops",ICON.shop],["plants","Plant Library","Plants",ICON.plant],["pollinators","Pollinator Library","Pollinators",ICON.bee]].filter(Boolean)}
+function navList(){const u=user();return [["home","Home","Home",ICON.home],u?["yard","My Yard","My Yard",ICON.yard]:["scan","Scan a yard","Scan",ICON.cam],u&&["todo","To do","To do",ICON.todo],["shops","Shops","Shops",ICON.shop],["plants","Plant Library","Plants",ICON.plant],["pollinators","Pollinator Library","Pollinators",ICON.bee],["questions","Questions","Questions",ICON.ask]].filter(Boolean)}
 function section(){const v=(stack[1]||stack[0]).v;if(v==="scan"||v==="project")return user()?"yard":"scan";return {zip:"home",account:"home"}[v]||v}
-function chrome(){const v=cur().v;return !(v==="welcome"||v==="scan"||(!zip&&(v==="zip"||v==="account")))}
+function chrome(){const v=cur().v;return !(v==="welcome"||v==="about"||v==="scan"||(!zip&&(v==="zip"||v==="account")))}
 function navItems(short){const s=section(),l=navList();if(!short)l.push(l.shift());return l.map(([v,long,sh,ic])=>`<button class="navitem" data-act="nav" data-v="${v}"${s===v?' aria-current="page"':""}>${ic}<span>${short?sh:long}</span></button>`).join("")}
 function sidebar(){const u=user();return `<nav class="side" aria-label="Main"><div class="side-brand">${logo("s")}<span>BioCity</span></div>${navItems(false)}<div class="side-foot">
   <span class="eyebrow">Your area</span><span>${zip?`${esc(zip)} · ${esc(region())} US`:"Zip code not set"}</span><button class="chip" data-act="changezip" style="align-self:flex-start">${zip?"Change":"Add"} zip code</button>
@@ -555,7 +565,12 @@ V.welcome=()=>`${themeBtn(" float")}<main class="onboard">
   <p class="muted lede">Scan your yard, find out what's growing there, and get a list of native plants that bring in more bees, butterflies and birds.</p></div>
   <button class="btn primary" data-act="next">Next</button>
   <button class="btn ghost" data-act="welcomeacct">Sign in or create an account</button>
+  <button class="btn sky" data-act="about">More information</button>
   <button class="linkbtn" data-act="demo" style="align-self:center">▶ Watch a demo</button></div></main>`;
+
+const ABOUT_TXT=["Unlike other apps like Wilder, BioCity lets you improve your yard without knowing much about gardening or having any prior experience. It guides you through step by step and gives you helpful information along the way.","Other apps require you to know lots of information, and some even have you go out and measure things and answer questions about plants and conditions in your yard.","With BioCity, not only do you not have to answer very many questions and you can get help with the few it does ask, but you can also ask the app questions and find information."];
+V.about=()=>{let n=0;const ps=ABOUT_TXT.map(t=>`<p class="bubble">${t.split(" ").map(w=>`<span style="animation-delay:${(1+n++*.2).toFixed(2)}s">${w}</span>`).join(" ")}</p>`).join("");
+return `${header("About BioCity")}<main><div class="stack slide"><h2 class="slide-title">Why is BioCity different?</h2><div class="stack">${ps}</div></div></main>`};
 
 V.zip=()=>{const u=user(),ch=!!zip;return `${header(ch?"Change zip code":"Your area")}<main>
   <div class="stack"><h2>What's your zip code?</h2>
@@ -609,12 +624,58 @@ V.home=()=>{const u=user(),n=u?u.projects.length:0;return `${header("BioCity",`<
     ${u?`<button class="tile" data-act="go" data-v="todo"><div class="ic">${ICON.todo}</div><b>To do</b><span>${u.projects.length?"Your project checklists":"Nothing yet"}</span></button>`:""}
     <button class="tile" data-act="go" data-v="shops"><div class="ic">${ICON.shop}</div><b>Shops</b><span>Plant shops near you</span></button>
     <button class="tile" data-act="go" data-v="plants"><div class="ic">${ICON.plant}</div><b>Plant Library</b><span>Native and invasive plants</span></button>
-    <button class="tile" data-act="go" data-v="pollinators"><div class="ic">${ICON.bee}</div><b>Pollinator Library</b><span>Local pollinators</span></button>
+    <button class="tile leaf" data-act="go" data-v="pollinators"><div class="ic">${ICON.bee}</div><b>Pollinator Library</b><span>Local pollinators</span></button>
+    <button class="tile feature ask" data-act="go" data-v="questions"><div class="ic">${ICON.ask}</div><div><b>Questions</b><br><span>Ask and find answers</span></div></button>
   </div>
   <button class="chip" data-act="demo" style="align-self:flex-start">▶ Watch a demo</button>
   ${u?"":`<div class="card" style="max-width:560px"><b>Browsing as a guest</b><p class="small muted">You can scan a yard, but your scans and zip code aren't saved between visits. An account adds My Yard.</p><button class="btn primary" data-act="account" style="max-width:320px">Create a free account</button></div>`}
   <div class="card share">${QR}<div class="stack" style="gap:6px"><b>Open BioCity on your phone</b><p class="small muted">Scan the code with your camera, or share the link.</p><a class="small" href="${SITE}" target="_blank" rel="noopener">${SITE.replace("https://","")}</a></div></div>
   </main>`};
+
+const FAQ=[
+["Do I need gardening experience?","No. BioCity guides you step by step and explains things along the way."],
+["What are native plants?","Plants that grew in your region long before people arrived. They're adapted to local soil and weather and feed local bees, butterflies and birds."],
+["Why are invasive plants a problem?","They spread fast and crowd out native plants, which removes food and shelter for pollinators and birds."],
+["How many photos should I take?","As many as you can: from each corner, from the house and from the back fence. More photos give a clearer picture."],
+["Why does BioCity ask for my zip code?","To find plant shops near you and to work out which plants are native or invasive in your region."],
+["Are my scans saved?","Only with an account. Guests can scan a yard, but nothing is saved between visits."]];
+let qAsk=null;
+const STOPW=new Set("a an the is are do does did i my me to of for in on and or it how what why can you your be with this that about there".split(" "));
+const words=t=>t.toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(w=>w.length>2&&!STOPW.has(w)).map(w=>w.replace(/s$/,""));
+function askMatch(q){const qw=new Set(words(q));let best=null,top=0;for(const f of FAQ){const fw=new Set(words(f[0]+" "+f[1]));let n=0;qw.forEach(w=>{if(fw.has(w))n++});if(n>top){top=n;best=f}}return best}
+const AIKEY="biocity.apikey",aiKey=()=>localStorage.getItem(AIKEY)||"";
+const AISYS="You answer questions for BioCity, an app that helps people turn their yard into habitat for bees, butterflies and birds with native plants. Use web search and rely on reliable sources: university extension services, USDA, state agencies, Xerces Society, Audubon, National Wildlife Federation, Wild Ones. Reply in plain language for a beginner. Write a short answer of 2-3 sentences first. Then a line containing only ===MORE=== and then a detailed explanation of 2-4 short paragraphs. No headings, no markdown, no bullet lists.";
+async function askAI(q,run){
+  try{
+    const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":aiKey(),"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:"claude-sonnet-5-5",max_tokens:2000,system:AISYS,tools:[{type:"web_search_20250305",name:"web_search",max_uses:3}],messages:[{role:"user",content:`${q}\n\n(The person lives in the ${region()} US.)`}]})});
+    const j=await r.json();
+    if(!r.ok)throw new Error(r.status===401?"AUTH":j.error&&j.error.message||"Request failed");
+    let text="";const src=new Map();
+    for(const b of j.content||[])if(b.type==="text"){text+=b.text;for(const c of b.citations||[])if(c.url&&!src.has(c.url))src.set(c.url,c.title||c.url)}
+    for(const b of j.content||[])if(b.type==="web_search_tool_result"&&Array.isArray(b.content))for(const x of b.content)if(x.url&&!src.has(x.url))src.set(x.url,x.title||x.url)
+    const [short,...rest]=text.split("===MORE===");
+    if(qAsk!==run)return;
+    Object.assign(run,{loading:false,short:short.trim(),detail:rest.join("").trim(),sources:[...src].slice(0,5)});
+  }catch(e){if(qAsk!==run)return;Object.assign(run,{loading:false,err:e.message==="AUTH"?"AUTH":"Couldn't get an answer ("+e.message+")."})}
+  render();
+}
+function askCard(){
+  const k=aiKey(),a=qAsk;
+  const keyForm=msg=>`<form class="stack" data-form="askkey" style="gap:8px"><span class="eyebrow">${msg}</span><p class="small muted">Paste an Anthropic API key to search reliable sources with AI. It's saved only in this browser.</p><input class="text" name="key" type="password" autocomplete="off" placeholder="sk-ant-..." aria-label="Anthropic API key"><button class="btn primary" type="submit">Save key</button></form>`;
+  if(!a)return k?"":`<div class="card">${keyForm("AI answers need a key")}</div>`;
+  if(a.loading)return `<div class="card" role="status"><span class="eyebrow">Searching reliable sources…</span><p class="muted">This can take a few seconds.</p></div>`;
+  if(a.err==="AUTH")return `<div class="card">${keyForm("That key didn't work")}</div>`;
+  if(a.err)return `<div class="card" role="alert"><span class="eyebrow">Something went wrong</span><p>${esc(a.err)}</p></div>`;
+  if(a.needKey)return `<div class="card">${keyForm("Add a key to search with AI")}${a.hit?`<div class="stack" style="gap:4px"><span class="eyebrow">Closest suggested answer</span><b>${esc(a.hit[0])}</b><p>${esc(a.hit[1])}</p></div>`:""}</div>`;
+  return `<div class="card stack" role="status" style="gap:12px"><span class="eyebrow">Answer</span><p>${esc(a.short)}</p>
+  ${a.detail?(a.more?`<div class="stack" style="gap:10px">${a.detail.split(/\n\s*\n/).map(x=>`<p>${esc(x)}</p>`).join("")}</div>`:"")+`<button class="linkbtn" data-act="askmore" style="align-self:flex-start">${a.more?"Show less":"More detailed explanation"}</button>`:""}
+  ${a.sources.length?`<div class="stack" style="gap:4px"><span class="eyebrow">Learn more</span>${a.sources.map(([u,t])=>`<a class="small" href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join("")}</div>`:""}</div>`;
+}
+V.questions=()=>`${header("Questions")}<main>
+  <form class="stack" data-form="ask" role="search" style="gap:10px"><label for="askq" class="eyebrow">Ask your own question</label>
+  <div style="display:flex;gap:10px"><input class="text" id="askq" name="q" type="search" autocomplete="off" placeholder="Type your question" value="${esc(qAsk?qAsk.q:"")}"><button class="btn primary" type="submit" style="width:auto;flex:none">Ask</button></div></form>
+  ${askCard()}
+  <h2>Suggested questions</h2><div class="list">${FAQ.map(([q,a],i)=>{const k="q:"+i,open=openKey===k;return `<article class="item${open?" open":""}"><button class="row" data-act="toggle" data-k="${k}" aria-expanded="${open}"><div class="txt"><b>${q}</b></div>${ICON.chev}</button>${open?`<div class="item-body"><p class="lede">${a}</p></div>`:""}</article>`}).join("")}</div></main>`;
 
 V.todo=()=>{const u=user();if(!u)return V.account();return `${header("To do")}<main><div class="list">${u.projects.length?u.projects.map(p=>`<div class="stack" style="gap:0">${projectRow(p)}${todoList(p)}</div>`).join(""):`<p class="muted">No projects yet. Start one in My Yard to get a to do list.</p>`}</div></main>`};
 V.yard=()=>{const u=user();if(!u)return V.account();return `${header("My Yard")}<main>
@@ -750,12 +811,13 @@ const ACT={
   back,
   theme:el=>{D.theme=isDark()?"light":"dark";document.documentElement.dataset.theme=D.theme;save();el.innerHTML=isDark()?ICON.sun:ICON.moon;el.title=themeLabel();el.setAttribute("aria-label",themeLabel())},
   next:()=>{D.seen=true;save();go("zip")},
+  about:()=>go("about"),
   welcomeacct:()=>{D.seen=true;save();acctErr="";go("account")},
   account:()=>{acctErr="";acctDraft={};go("account")},
   signout:()=>{D.me="";save();guest=null;reset(zip||D.skipZip?"home":"zip")},
   changezip:()=>{zipErr="";go("zip")},
   skipzip:()=>{D.skipZip=true;save();zipErr="";reset("home")},
-  go:el=>go(el.dataset.v),
+  go:el=>{if(el.dataset.v==="questions")qAsk=null;go(el.dataset.v)},
   nav:el=>{const v=el.dataset.v;openKey=null;if(v==="scan"){stack=[{v:"home"}];ACT.newscan();return}stack=v==="home"?[{v:"home"}]:[{v:"home"},{v}];render(true)},
   newscan:()=>{scan={step:"quiz",qi:0,photos:[],shots:[],seed:1+Math.floor(Math.random()*9)};go("scan")},
   sampleyard:()=>addYard([pic(YARD_SAMPLES[scan.photos.length%YARD_SAMPLES.length],960)]),
@@ -764,6 +826,7 @@ const ACT={
   nextcu:()=>{if(scan.i<scan.found.length-1){scan.i++;scan.cu={photos:[]};render(true)}else finish()},
   project:el=>go("project",{id:el.dataset.id}),
   todotoggle:el=>{const u=user(),p=u&&u.projects.find(x=>x.id===el.dataset.id);if(p){p.todoHidden=!p.todoHidden;save();render()}},
+  askmore:()=>{qAsk.more=!qAsk.more;render()},
   toggle:el=>{const k=el.dataset.k;openKey=openKey===k?null:k;focusK=k;render()},
   shop:el=>{selShop=el.dataset.id;render()},
   tab:el=>{libTab=el.dataset.t;openKey=null;render()},
@@ -784,6 +847,10 @@ document.addEventListener("change",async e=>{
 document.addEventListener("submit",e=>{
   e.preventDefault();
   const f=e.target.dataset.form,el=e.target.elements;
+  if(f==="ask"){const q=el.q.value.trim();if(!q){qAsk=null;render();return}
+    if(!aiKey()){qAsk={q,needKey:true,hit:askMatch(q)};render();return}
+    const run=qAsk={q,loading:true};render();askAI(q,run);return}
+  if(f==="askkey"){const k=el.key.value.trim();if(!k)return;localStorage.setItem(AIKEY,k);const q=qAsk&&qAsk.q;if(q){const run=qAsk={q,loading:true};render();askAI(q,run)}else render();return}
   if(f==="quiz"){saveQuizStep(e.target);if((scan.qi||0)<QSTEPS.length-1)scan.qi=(scan.qi||0)+1;else scan.step="photo";render(true);return}
   if(f==="zip"){
     const v=el.zip.value.trim();
@@ -846,7 +913,9 @@ async function dType(sel,text){const el=await dFind(sel);await dPoint(el);el.val
 function dSay(t,pct){demo.cap.textContent=t;demo.prog.style.width=pct+"%"}
 async function demoScript(){
   dSay("Tap anywhere to go on",0);await dWait(600);
-  await dClick('[data-act="next"]');
+  await dClick('[data-act="about"]',500);
+  dSay("What BioCity does",2);await dClick('[data-act="back"]',400);
+  dSay("Let's get started",3);await dClick('[data-act="next"]');
   dSay("Set your area",4);await dType("#zip","02139");await dClick('[data-form="zip"] [type=submit]',400);
   dSay("Home",8);await dClick('.tile[data-v="yard"]',400);
   dSay("Start a yard project",12);await dClick('[data-act="newscan"]',400);
