@@ -859,7 +859,9 @@ async function dType(sel,text){const el=await dFind(sel);await dPoint(el);el.val
 function dSay(t,pct){demo.cap.textContent=t;demo.prog.style.width=pct+"%"}
 async function demoScript(){
   dSay("Tap anywhere to go on",0);await dWait(600);
-  await dClick('[data-act="next"]');
+  await dClick('[data-act="about"]',500);
+  dSay("What BioCity does",2);await dClick('[data-act="back"]',400);
+  dSay("Let's get started",3);await dClick('[data-act="next"]');
   dSay("Set your area",4);await dType("#zip","02139");await dClick('[data-form="zip"] [type=submit]',400);
   dSay("Home",8);await dClick('.tile[data-v="yard"]',400);
   dSay("Start a yard project",12);await dClick('[data-act="newscan"]',400);
