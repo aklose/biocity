@@ -104,6 +104,7 @@ main{flex:1;padding:14px 0 calc(28px + env(safe-area-inset-bottom,0px));display:
 .tile:nth-child(5n+3){background:var(--tint-sky)}
 .tile:nth-child(5n+4){background:var(--tint-petal)}
 .tile:nth-child(5n+5){background:var(--tint-lav)}
+.tile.leaf,.tile.leaf:nth-child(n){background:var(--tint-leaf)}
 .tile.ask,.tile.ask:nth-child(n){background:var(--tint-lav)}
 .tile:hover{transform:translateY(-3px) rotate(-.6deg)}
 .tile:active{transform:translateY(2px)}
@@ -623,7 +624,7 @@ V.home=()=>{const u=user(),n=u?u.projects.length:0;return `${header("BioCity",`<
     ${u?`<button class="tile" data-act="go" data-v="todo"><div class="ic">${ICON.todo}</div><b>To do</b><span>${u.projects.length?"Your project checklists":"Nothing yet"}</span></button>`:""}
     <button class="tile" data-act="go" data-v="shops"><div class="ic">${ICON.shop}</div><b>Shops</b><span>Plant shops near you</span></button>
     <button class="tile" data-act="go" data-v="plants"><div class="ic">${ICON.plant}</div><b>Plant Library</b><span>Native and invasive plants</span></button>
-    <button class="tile" data-act="go" data-v="pollinators"><div class="ic">${ICON.bee}</div><b>Pollinator Library</b><span>Local pollinators</span></button>
+    <button class="tile leaf" data-act="go" data-v="pollinators"><div class="ic">${ICON.bee}</div><b>Pollinator Library</b><span>Local pollinators</span></button>
     <button class="tile feature ask" data-act="go" data-v="questions"><div class="ic">${ICON.ask}</div><div><b>Questions</b><br><span>Ask and find answers</span></div></button>
   </div>
   <button class="chip" data-act="demo" style="align-self:flex-start">▶ Watch a demo</button>
