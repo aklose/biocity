@@ -190,6 +190,8 @@ fieldset{border:0;padding:0;margin:0;min-width:0}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.85rem;color:var(--muted)}
 .legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1.5px solid var(--ink)}
 
+.survey-wrap{padding:0 16px 24px;max-width:520px;margin:0 auto}
+.survey{min-height:72px;font-size:1.4rem}
 .proto{font-size:.85rem;text-align:center;color:var(--muted);padding:0 8px 18px}
 .buddy{width:190px;height:auto;max-width:100%;align-self:center}
 .buddy.sm{width:110px}
@@ -557,6 +559,7 @@ function sidebar(){const u=user();return `<nav class="side" aria-label="Main"><d
   <span class="eyebrow" style="margin-top:12px">Account</span>${u?`<span class="small" style="overflow-wrap:anywhere">${esc(u.email)}</span><button class="chip" data-act="account" style="align-self:flex-start">Account</button>`:`<span class="small muted">Browsing as a guest</span><button class="chip" data-act="account" style="align-self:flex-start">Sign in or sign up</button>`}
   </div></nav>`}
 
+const SURVEY_URL="https://forms.gle/UcnEFbiELSXCWysQA";
 const V={};
 V.welcome=()=>`${themeBtn(" float")}<main class="onboard">
   ${buddy()}
@@ -774,7 +777,7 @@ const app=document.getElementById("app");
 function render(top){
   const c=cur(),ch=chrome();
   app.className="app"+(ch?" chrome has-tabs":"");
-  app.innerHTML=(ch?sidebar():"")+`<div class="content${["scan","zip","account"].includes(c.v)?" narrow":""}">${V[c.v](c)}<p class="proto">Prototype · sample data, no real plant identification · plant and pollinator photos from Wikimedia Commons</p>${ch?`<nav class="tabbar" aria-label="Main">${navItems(true)}</nav>`:""}</div>`;
+  app.innerHTML=(ch?sidebar():"")+`<div class="content${["scan","zip","account"].includes(c.v)?" narrow":""}">${V[c.v](c)}<p class="proto">Prototype · sample data, no real plant identification · plant and pollinator photos from Wikimedia Commons</p><div class="survey-wrap"><a class="btn sky survey" href="${SURVEY_URL}" target="_blank" rel="noopener">📝 Take our user survey</a></div>${ch?`<nav class="tabbar" aria-label="Main">${navItems(true)}</nav>`:""}</div>`;
   document.getElementById("floaters").hidden=!["welcome","zip","home","account"].includes(c.v);
   if(top)window.scrollTo(0,0);
   const z=document.getElementById("zip");if(z&&!zip)z.focus();
