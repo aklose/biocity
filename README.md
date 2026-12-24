@@ -62,7 +62,7 @@ An app that helps people make their yards more biodiverse. They scan the yard, A
 
 ### What's mocked in the prototype
 - **Plant ID:** it picks 3 random plants from `YARD_POOL`, one tree, one bush and one small plant. In demo mode only the first 2 (tree and bush) are used. There is no real AI or database lookup. Match confidence rises with each extra close-up.
-- **Log out:** signed-in users have a **Log out** button in every page's top bar. It returns to the first-open welcome screen; saved accounts stay on the device.
+- **Log out:** signed-in users have a **Log out** button in every page's top bar. It returns to the first-open welcome screen; saved accounts stay on the device. Guests get back to that screen by tapping the logo on Home.
 - **Accounts:** email only, no password or phone. The email is just a key in `localStorage`; no sign-in email is sent.
 - **Photo locations:** each photo gets a random spot inside "your property" on a drawn satellite view, turned into lat/lng around a fixed point (`BASE`). There is no real GPS or parcel data.
 - **Sample photos:** each tap of a sample button adds a different photo from `YARD_SAMPLES` or `CU_SAMPLES`, then the list repeats. The yard samples show different gardens, not one yard from several angles.

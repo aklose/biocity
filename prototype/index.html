@@ -199,6 +199,7 @@ fieldset{border:0;padding:0;margin:0;min-width:0}
 .buddy .stemline{stroke:var(--leaf);fill:none}.buddy .lf1{fill:var(--leaf2)}.buddy .lf2{fill:var(--leaf)}
 .buddy .eye{fill:#1B3A2D}.buddy .smile{stroke:#1B3A2D;fill:none;stroke-width:3.5;stroke-linecap:round}.buddy .cheek{fill:#fff;opacity:.55}
 .brand{font-family:var(--display);font-weight:600;font-size:3.2rem;line-height:1;color:var(--leaf-ink)}
+.logobtn{appearance:none;border:0;background:none;padding:0;cursor:pointer;flex:none;border-radius:50%}
 .logo{width:44px;height:44px;flex:none;filter:drop-shadow(0 3px 0 var(--shadow))}
 .logo .lg-bg{fill:var(--tint-sky)}.logo .lg-sun{fill:var(--pollen)}.logo .lg-bld{fill:var(--muted);opacity:.35}.logo .lg-ground{fill:var(--leaf2)}
 .logo .lg-leaf1{fill:var(--leaf)}.logo .lg-leaf2{fill:var(--leaf2)}.logo .lg-stem{stroke:var(--leaf);stroke-width:4;stroke-linecap:round;fill:none}
@@ -548,7 +549,7 @@ function exampleProject(){
 function header(title,right=""){
   const b=stack.length>1?`<button class="iconbtn${stack.length===2&&chrome()?" top":""}" data-act="back" aria-label="Back">${ICON.back}</button>`:"";
   const out=user()?'<button class="chip" data-act="logout">Log out</button>':"";
-  return `<header class="bar"><div class="bar-in">${b||logo("h")}<h1>${esc(title)}</h1>${right.includes("hdr-acct")?right.replace('<button class="iconbtn hdr-acct"',out+'$&'):right+out}${themeBtn()}</div></header>`;
+  return `<header class="bar"><div class="bar-in">${b||(!user()&&cur().v==="home"?`<button class="logobtn" data-act="welcome" aria-label="Welcome screen" title="Welcome screen">${logo("h")}</button>`:logo("h"))}<h1>${esc(title)}</h1>${right.includes("hdr-acct")?right.replace('<button class="iconbtn hdr-acct"',out+'$&'):right+out}${themeBtn()}</div></header>`;
 }
 
 function navList(){const u=user();return [["home","Home","Home",ICON.home],u?["yard","My Yard","My Yard",ICON.yard]:["scan","Scan a yard","Scan",ICON.cam],u&&["todo","To do","To do",ICON.todo],["shops","Shops","Shops",ICON.shop],["plants","Plant Library","Plants",ICON.plant],["pollinators","Pollinator Library","Pollinators",ICON.bee],["questions","Questions","Questions",ICON.ask]].filter(Boolean)}
@@ -821,6 +822,7 @@ const ACT={
   account:()=>{acctErr="";acctDraft={};go("account")},
   signout:()=>{D.me="";save();guest=null;reset(zip||D.skipZip?"home":"zip")},
   changezip:()=>{zipErr="";go("zip")},
+  welcome:()=>{D.seen=false;D.skipZip=false;save();zip="";zipErr="";reset("welcome")},
   logout:()=>{D.me="";D.seen=false;D.skipZip=false;save();guest=null;zip="";zipErr="";acctErr="";acctDraft={};reset("welcome")},
   skipzip:()=>{D.skipZip=true;save();zipErr="";reset("home")},
   go:el=>{if(el.dataset.v==="questions")qAsk=null;go(el.dataset.v)},
