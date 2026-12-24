@@ -15,10 +15,10 @@ An app that helps people make their yards more biodiverse. They scan the yard, A
 - **To do checklists (2026-12-05):** A **To do** tab (signed in only, in the sidebar and phone bar) lists every project's checklist. Each project in My Yard has its checklist under it. Home no longer lists recent projects or checklists: remove each invasive plant found, plant the top suggestion in up to 3 categories, and, if any plant found has no close-up photo, finish the pictures. Ticks are saved per project as `pr.done`. `todos(p)` builds the list and `todoList(p)` draws it. A **Done** button at the lower right hides the list (`pr.todoHidden`) and becomes **Keep working on it**, which brings back the list with its ticks as they were. Not browser-tested yet.
 - **Yards near me removed (2026-12-05):** the page, its nav item and Home tile, the Opt in switch and the `NEARBY` data are gone.
 - **Demo mode (2026-11-06):** a "▶ Watch a demo" button on the welcome page and Home starts a guided tour. Each tap anywhere on the page (or Space, Enter or →) moves a highlighted cursor to the next thing and clicks it, about 25 taps from welcome through a full scan, the suggested plants and Shops. It no longer visits the libraries. Stop or Esc ends it, and the app goes back to exactly how it was; nothing from the demo is saved.
-- **More information (2026-12-16):** the welcome page has a "More information" link under "Watch a demo" that opens an About page (`V.about`, `ACT.about`) with a "Why is BioCity different?" slide whose text fades in after a second.
+- **More information (2026-12-16):** the welcome page has a "More information" link under "Watch a demo" that opens an About page (`V.about`, `ACT.about`) with a "Why is BioCity different?" slide whose text fades in word by word.
 - **Questions tile (2026-12-16):** Home has a "Questions" tile that opens an FAQ page (`V.questions`, `FAQ`) with tap-to-open answers. It is also the last item in the sidebar and tab bar (`navList`). The search bar above the FAQ (`askAI`, `askCard`) calls the Anthropic API straight from the browser with `claude-sonnet-5-5` and the web search tool, and shows a short answer, a "More detailed explanation" toggle and source links. The user pastes their own API key, which is stored in `localStorage` under `biocity.apikey`; this is for testing only and must not ship to a shared deploy. With no key it falls back to the closest FAQ match (`askMatch`). Untested against the live API.
 - **QR code (2026-11-06):** a card at the bottom of Home shows a QR code and link to the live site, for opening BioCity on a phone. The code is a fixed inline SVG (`QR`, generated for `SITE`); if the URL changes, it must be regenerated.
-- **Skip the zip (2026-11-25):** the first-use zip prompt has a **Skip for now** button that goes straight to Home. The skip is saved (`D.skipZip`), so later visits open on Home too. With no zip, the Home header chip and the sidebar say "Add zip code", Shops is titled "Shops near you", and the region label falls back to Northeast.
+- **Skip the zip (2026-11-25):** the first-use zip prompt has a **Skip for now** button that goes straight to Home. Guests also get a **Sign in or create an account** button below it. The skip is saved (`D.skipZip`), so later visits open on Home too. With no zip, the Home header chip and the sidebar say "Add zip code", Shops is titled "Shops near you", and the region label falls back to Northeast.
 - **Favicon (2026-11-25):** the BioCity logo, as an inline SVG data URI in `<head>` with the light-mode colors baked in. If `logo()` changes, update it too.
 - **How it was checked:**
   - 2026-11-25, skip zip: a Playwright script went welcome → Next → Skip for now → Home, reloaded and landed on Home again, and opened Shops, with no JS errors.
@@ -62,6 +62,7 @@ An app that helps people make their yards more biodiverse. They scan the yard, A
 
 ### What's mocked in the prototype
 - **Plant ID:** it picks 3 random plants from `YARD_POOL`, one tree, one bush and one small plant. In demo mode only the first 2 (tree and bush) are used. There is no real AI or database lookup. Match confidence rises with each extra close-up.
+- **Log out:** signed-in users have a **Log out** button in every page's top bar. It returns to the first-open welcome screen; saved accounts stay on the device.
 - **Accounts:** email only, no password or phone. The email is just a key in `localStorage`; no sign-in email is sent.
 - **Photo locations:** each photo gets a random spot inside "your property" on a drawn satellite view, turned into lat/lng around a fixed point (`BASE`). There is no real GPS or parcel data.
 - **Sample photos:** each tap of a sample button adds a different photo from `YARD_SAMPLES` or `CU_SAMPLES`, then the list repeats. The yard samples show different gardens, not one yard from several angles.
@@ -83,7 +84,7 @@ The design came from the user's Google Doc "Flowchart" (Drive file id `1N0rr7EZU
 
 ### Flow from the doc
 1. **Home** has 4 options: **My Yard**, **Shops**, **Plant Library**, **Pollinator Library**.
-2. **First use only:** Home → **Next** → **Zip Code** entry → back to Home.
+2. **First use only:** Welcome → **Enter zip code** (or **Sign in or create an account**) → **Zip Code** entry → back to Home.
 3. **My Yard:**
    - Take a picture of the yard.
    - The app asks for a closer picture of one plant at a time, repeating until all plants are done.
@@ -115,7 +116,7 @@ These override the earlier flow where they conflict.
 - **Buttons:** any button labelled "Picture" should say **My Yard**.
 - **Zip code:**
   - It is used to find local shops and to set the region for native and invasive plant status.
-  - The Next step and the zip prompt only appear on first use.
+  - The welcome screen and the zip prompt only appear on first use.
   - The zip prompt can be skipped; once skipped, it is not asked again on later visits. It can be added any time from the "Add zip code" chip.
 - **Saved projects:** yards are saved. My Yard lists all previous projects plus an option to start a new one.
 - **Plant identification:**

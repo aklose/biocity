@@ -89,7 +89,7 @@ main{flex:1;padding:14px 0 calc(28px + env(safe-area-inset-bottom,0px));display:
 @keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .slide-title{font-size:2.3rem;line-height:1.15}
 .bubble{font-family:var(--display);font-weight:600;font-size:1.4rem;line-height:1.45;letter-spacing:.01em;color:var(--leaf)}
-.bubble span{display:inline-block;animation:fadein .9s ease both}
+.bubble span{display:inline-block;animation:fadein .5s ease both}
 @media (prefers-reduced-motion:reduce){.bubble span{animation:none}}
 .btn.sky{background:var(--tint-sky);border-color:#89C9EE;color:var(--ink)}
 .btn.sky:hover{filter:brightness(1.05);background:var(--tint-sky)}
@@ -547,7 +547,8 @@ function exampleProject(){
 
 function header(title,right=""){
   const b=stack.length>1?`<button class="iconbtn${stack.length===2&&chrome()?" top":""}" data-act="back" aria-label="Back">${ICON.back}</button>`:"";
-  return `<header class="bar"><div class="bar-in">${b||logo("h")}<h1>${esc(title)}</h1>${right}${themeBtn()}</div></header>`;
+  const out=user()?'<button class="chip" data-act="logout">Log out</button>':"";
+  return `<header class="bar"><div class="bar-in">${b||logo("h")}<h1>${esc(title)}</h1>${right.includes("hdr-acct")?right.replace('<button class="iconbtn hdr-acct"',out+'$&'):right+out}${themeBtn()}</div></header>`;
 }
 
 function navList(){const u=user();return [["home","Home","Home",ICON.home],u?["yard","My Yard","My Yard",ICON.yard]:["scan","Scan a yard","Scan",ICON.cam],u&&["todo","To do","To do",ICON.todo],["shops","Shops","Shops",ICON.shop],["plants","Plant Library","Plants",ICON.plant],["pollinators","Pollinator Library","Pollinators",ICON.bee],["questions","Questions","Questions",ICON.ask]].filter(Boolean)}
@@ -566,19 +567,19 @@ V.welcome=()=>`${themeBtn(" float")}<main class="onboard">
   <div class="stack" style="gap:20px"><div class="stack"><div class="brand">BioCity</div>
   <h2>Turn your yard into habitat.</h2>
   <p class="muted lede">Scan your yard, find out what's growing there, and get a list of native plants that bring in more bees, butterflies and birds.</p></div>
-  <button class="btn primary" data-act="next">Next</button>
-  <button class="btn ghost" data-act="welcomeacct">Sign in or create an account</button>
+  <button class="btn primary" data-act="welcomeacct">Sign in or create an account</button>
+  <button class="btn ghost" data-act="next">Enter zip code</button>
   <button class="btn sky" data-act="about">More information</button>
   <button class="linkbtn" data-act="demo" style="align-self:center">▶ Watch a demo</button></div></main>`;
 
-const ABOUT_TXT=["Unlike other apps like Wilder, BioCity lets you improve your yard without knowing much about gardening or having any prior experience. It guides you through step by step and gives you helpful information along the way.","Other apps require you to know lots of information, and some even have you go out and measure things and answer questions about plants and conditions in your yard.","With BioCity, not only do you not have to answer very many questions and you can get help with the few it does ask, but you can also ask the app questions and find information."];
-V.about=()=>{let n=0;const ps=ABOUT_TXT.map(t=>`<p class="bubble">${t.split(" ").map(w=>`<span style="animation-delay:${(1+n++*.2).toFixed(2)}s">${w}</span>`).join(" ")}</p>`).join("");
+const ABOUT_TXT=["Unlike other apps, BioCity lets you improve your yard without knowing much about gardening or having any prior experience. It guides you through step by step and gives you helpful information along the way.","Other apps require you to know a lot about gardening and your yard, and some even have you go out and measure your plants. Many apps also ask questions that someone without a lot of gardening experience couldn't answer.","With BioCity, not only do you not have to answer very many questions and you can get help with the few it does ask, but you can also find valuable information about native and invasive plants in your area, and local pollinators."];
+V.about=()=>{let n=0;const ps=ABOUT_TXT.map(t=>`<p class="bubble">${t.split(" ").map(w=>`<span style="animation-delay:${(.3+n++*.098).toFixed(2)}s">${w}</span>`).join(" ")}</p>`).join("");
 return `${header("About BioCity")}<main><div class="stack slide"><h2 class="slide-title">Why is BioCity different?</h2><div class="stack">${ps}</div></div></main>`};
 
 V.zip=()=>{const u=user(),ch=!!zip;return `${header(ch?"Change zip code":"Your area")}<main>
   <div class="stack"><h2>What's your zip code?</h2>
   <p class="muted lede">BioCity uses it to find plant shops near you and to work out which plants are native or invasive in your region.</p>
-  ${ch?"":u?`<p class="small muted">Tick "Save to my account" and BioCity won't ask again.</p>`:`<p class="small muted">Guests' zip codes aren't saved between visits. <button class="linkbtn" data-act="account">Sign in or create an account</button> to save it.</p>`}</div>
+  ${ch?"":u?`<p class="small muted">Tick "Save to my account" and BioCity won't ask again.</p>`:`<p class="small muted">Guests' zip codes aren't saved between visits.</p>`}</div>
   <form class="stack" data-form="zip" style="max-width:420px">
     <label for="zip" class="eyebrow">Zip code</label>
     <input class="input" id="zip" name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="02139" value="${esc(zip)}">
@@ -586,6 +587,7 @@ V.zip=()=>{const u=user(),ch=!!zip;return `${header(ch?"Change zip code":"Your a
     <div class="err" role="alert">${esc(zipErr)}</div>
     <button class="btn primary" type="submit">${ch?"Save":"Continue"}</button>
     ${ch?"":`<button class="btn ghost" type="button" data-act="skipzip">Skip for now</button>`}
+    ${ch||u?"":`<button class="btn ghost" type="button" data-act="account">Sign in or create an account</button>`}
   </form></main>`};
 
 V.account=()=>{const u=user();
@@ -819,6 +821,7 @@ const ACT={
   account:()=>{acctErr="";acctDraft={};go("account")},
   signout:()=>{D.me="";save();guest=null;reset(zip||D.skipZip?"home":"zip")},
   changezip:()=>{zipErr="";go("zip")},
+  logout:()=>{D.me="";D.seen=false;D.skipZip=false;save();guest=null;zip="";zipErr="";acctErr="";acctDraft={};reset("welcome")},
   skipzip:()=>{D.skipZip=true;save();zipErr="";reset("home")},
   go:el=>{if(el.dataset.v==="questions")qAsk=null;go(el.dataset.v)},
   nav:el=>{const v=el.dataset.v;openKey=null;if(v==="scan"){stack=[{v:"home"}];ACT.newscan();return}stack=v==="home"?[{v:"home"}]:[{v:"home"},{v}];render(true)},
